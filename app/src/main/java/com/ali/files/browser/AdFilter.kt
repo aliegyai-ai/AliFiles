@@ -257,9 +257,20 @@ object SiteAllow {
 
     private fun key(host: String) = host.lowercase(Locale.US).removePrefix("www.").removePrefix("m.")
 
+    /** sites that break when filtered (their player is their own ads/tracking): never touched */
+    private val builtin = setOf("soundcloud.com", "sndcdn.com")
+
     fun isAllowed(host: String): Boolean {
-        if (sites.isEmpty()) return false
         var h = key(host)
+        while (true) {
+            if (h in builtin) return true
+            val i = h.indexOf('.')
+            if (i < 0) break
+            h = h.substring(i + 1)
+            if (!h.contains('.')) { if (h in builtin) return true; break }
+        }
+        if (sites.isEmpty()) return false
+        h = key(host)
         while (true) {
             if (h in sites) return true
             val i = h.indexOf('.')
