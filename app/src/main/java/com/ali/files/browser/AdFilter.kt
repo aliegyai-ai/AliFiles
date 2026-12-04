@@ -169,6 +169,7 @@ object AdFilter {
     /** True if a request to [url] (made from a page on [pageHost]) is an ad / tracker. */
     fun shouldBlock(url: String, host: String?, pageHost: String?): Boolean {
         if (host.isNullOrEmpty()) return false
+        if (SiteAllow.isAllowed(host)) return false
         if (pageHost != null && SiteAllow.isAllowed(pageHost)) return false
         val h = host.lowercase(Locale.US)
         if (BuiltinAds.urlParts.any { url.contains(it) }) return true
@@ -179,6 +180,7 @@ object AdFilter {
     /** A page (main frame) on an ad / pop-under domain — used to close pop-up tabs. */
     fun isAdPage(host: String?): Boolean {
         if (host.isNullOrEmpty()) return false
+        if (SiteAllow.isAllowed(host)) return false
         val h = host.lowercase(Locale.US)
         return matches(h, blockDomains) && !matches(h, allowDomains)
     }
