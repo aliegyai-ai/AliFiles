@@ -304,6 +304,10 @@ class BrowserController(private val activity: Activity) {
             if (tab.url.value.isBlank()) tab.home.value = false else tab.openingFromHome.value = true
         }
         tab.webView.loadUrl(u)
+        // if the page never shows (stuck / blocked redirect), don't leave the start page looking untouched
+        if (tab.openingFromHome.value) main.postDelayed({
+            if (tab.openingFromHome.value) { tab.openingFromHome.value = false; tab.home.value = false }
+        }, 5000)
     }
 
     /** Back inside a tab: the previous page, but never past the start page the site was opened from. */
