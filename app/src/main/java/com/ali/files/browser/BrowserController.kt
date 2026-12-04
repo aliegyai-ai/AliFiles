@@ -328,9 +328,12 @@ class BrowserController(private val activity: Activity) {
         return AppSettings.searchUrl(t)
     }
 
+    private fun mobileUa(): String =
+        android.webkit.WebSettings.getDefaultUserAgent(activity).replace("; wv)", ")").replace(Regex(" Version/\\d+\\.\\d+"), "")
+
     fun setDesktop(tab: BrowserTab, on: Boolean) {
         tab.desktop.value = on
-        tab.webView.settings.userAgentString = if (on) DESKTOP_UA else null
+        tab.webView.settings.userAgentString = if (on) DESKTOP_UA else mobileUa()
         tab.webView.settings.useWideViewPort = true
         tab.webView.reload()
     }
@@ -555,6 +558,8 @@ class BrowserController(private val activity: Activity) {
         val wv = PageView(activity).apply { playing = { tab.playing.value } }
         wv.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         wv.settings.apply {
+            // many sites (SoundCloud, Google…) refuse a page whose browser says «wv» = an app's embedded view
+            userAgentString = mobileUa()
             javaScriptEnabled = true
             domStorageEnabled = true
             loadWithOverviewMode = true
@@ -621,6 +626,8 @@ class BrowserController(private val activity: Activity) {
                         awayOnPurpose = true
                         activity.startActivity(intent)
                     } catch (_: Exception) {
+                        // no app for it (e.g. the SoundCloud app isn't installed): stay on the page
+                        awayOnPurpose = false
                         intent.getStringExtra("browser_fallback_url")?.let { view.loadUrl(it) }
                     }
                 } catch (_: Exception) {

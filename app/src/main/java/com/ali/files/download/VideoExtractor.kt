@@ -181,6 +181,13 @@ object VideoExtractor {
         if (!isVideoPage(url)) return false
         if (youtubeId(url) != null) return true
         val p = url.lowercase(Locale.US)
+        // SoundCloud: artist/track (not a profile, a set or one of the profile's tabs)
+        if ("soundcloud.com" in p) {
+            if (p.contains("on.soundcloud.com/")) return true
+            val seg = runCatching { android.net.Uri.parse(url).pathSegments }.getOrNull().orEmpty()
+            return seg.size >= 2 && seg[1] !in setOf("sets", "likes", "reposts", "tracks", "albums", "popular-tracks", "following", "followers", "comments", "playlists", "spotlight") &&
+                seg[0] !in setOf("discover", "stream", "you", "search", "charts", "upload", "feed")
+        }
         return listOf("/video/", "/videos/", "/reel/", "/reels/", "/watch", "/status/", "/p/", "/v/", "/clip", "fb.watch/", "vm.tiktok.com", "vt.tiktok.com")
             .any { p.contains(it) }
     }

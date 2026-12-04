@@ -240,9 +240,12 @@ fun AppRoot(browser: BrowserController, ui: UiState) {
             req = vr,
             onDismiss = { ui.videoRequest.value = null },
             onStarted = {
+                // stay in what you were watching; «عرض» goes to the downloads
                 ui.videoRequest.value = null
-                ui.tab.intValue = UiState.TAB_DOWNLOADS
-                scope.launch { ui.snackbar.showSnackbar("بدأ تحميل الفيديو") }
+                scope.launch {
+                    val r = ui.snackbar.showSnackbar("بدأ تحميل الفيديو", actionLabel = "عرض", duration = SnackbarDuration.Short)
+                    if (r == SnackbarResult.ActionPerformed) ui.tab.intValue = UiState.TAB_DOWNLOADS
+                }
             },
             onFallback = { r -> ui.videoRequest.value = null; ui.pendingDownload.value = r },
         )
